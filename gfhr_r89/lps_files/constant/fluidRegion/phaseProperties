@@ -1,0 +1,112 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+|       ______          _   __           ______                               |
+|      / ____/  ___    / | / /          / ____/  ____   ____ _   ____ ___     |
+|     / / __   / _ \  /  |/ /  ______  / /_     / __ \ / __ `/  / __ `__ \    |
+|    / /_/ /  /  __/ / /|  /  /_____/ / __/    / /_/ // /_/ /  / / / / / /    |
+|    \____/   \___/ /_/ |_/          /_/       \____/ \__,_/  /_/ /_/ /_/     |
+|    Copyright (C) 2015 - 2022 EPFL                                           |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      phaseProperties;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// ------------------------------------------------------------------------- //
+// --- STRUCTURES PROPERTIES ----------------------------------------------- //
+// ------------------------------------------------------------------------- //
+
+structureProperties
+{
+    "Core"
+    {
+        volumeFraction      0.61; // 61% Packing fraction
+        Dh                  0.0255737704918; // dp*eps/(1-eps), April Novak's thesis
+
+        powerModel
+        {
+            type                lumpedNuclearStructure;
+            volumetricArea      91.5;  //3*volumeFraction/outerPebbleRadius
+            powerDensity        33397156.21057798; // Power density smeared over the entire
+                                     // structure
+            nodesNumber         2; // Number of nodes
+            nodeFuel            0; // Define which node temperature is used
+                                   // to paramtrize XS according to
+                                   // nuclearDataFuelTemp
+            nodeClad            0; // Define which node temperature is used
+                                   // to paramtrize XS according to
+                                   // nuclearDataCladExp. Of course, it does
+                                   // not have to represent a cladding. It
+                                   // could be used to paramtrize over the
+                                   // graphite temperature in PBRs
+            heatConductances    (23777523.290624995  1037613.5813815957  1340612.8800228816); // Heat conductances from
+                                                 // average to max (6*k/Dtot^2),
+                                                 // and average to surface
+                                                 // (3*k/Dtot^2).
+                                                 // Note that heat conductances (W/K)
+                                                 // must be divided by the volume
+                                                 // of the entire structure.
+                                                 // There must be one more conductance
+                                                 // than the number of nodes
+                                                 // (see explanation in class)
+            rhoCp               (1918757.7922455668  4126840.121461047); // for each node
+            volumeFractions     (0.08810918680078123  0.5833818131992188); // Fraction of the volume of the structure
+                                     // occupied by each node
+            powerFractions      (1 0); // Fraction of total power in the strucure
+            T0                  950;                         // that goes to each node
+        }
+    }
+}
+
+// ------------------------------------------------------------------------- //
+// --- REGIME MAP MODEL ---------------------------------------------------- //
+// ------------------------------------------------------------------------- //
+
+regimeMapModel
+{
+    type                none;
+}
+
+// ------------------------------------------------------------------------- //
+// --- REGIME PHYSICS FOR EACH REGIME -------------------------------------- //
+// ------------------------------------------------------------------------- //
+
+physicsModels
+{
+    dragModels
+    {
+        "Core"
+        {
+            // Power fit (R=0.9956, Re of 500-3000) from case
+            // https://www.kta-gs.de/e/standards/3100/3102_3_engl_1981_03.pdf
+            type    ReynoldsPower;
+            coeff   8.4505;
+            exp     -0.147;
+        }
+    }
+
+    heatTransferModels
+    {
+        "Core"
+        {
+            type    NusseltReynoldsPrandtlPower; // Wakao
+            const   2; //0; //4.82;
+            coeff   1.1; //0.016; //0.0185;
+            expRe   0.6; //0.72; //0.827;
+            expPr   0.33333333333; //0.31; //0.827;
+        }
+    }
+}
+
+// ------------------------------------------------------------------------- //
+// --- MISCELLANEA --------------------------------------------------------- //
+// ------------------------------------------------------------------------- //
+
+pMin                    10000;
+pRefCell                0;
+pRefValue               100000;
+
+// ************************************************************************* //
